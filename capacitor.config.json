@@ -1,0 +1,6 @@
+{
+  "appId": "com.rustferma.app",
+  "appName": "Rust Ферма",
+  "webDir": "www",
+  "android": { "backgroundColor": "#101611" }
+}

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101611">
+<title>Rust Ферма</title>
+<style>
+:root{--bg:#f1f4ea;--sf:#fff;--sf2:#e6ecd9;--line:#cdd8bb;--fg:#1d2618;--mu:#5f6e55;--ac:#3f7a1f;--on:#fff;--G:#2f7d32;--Y:#8a6d00;--H:#00796b;--W:#c0392b;--X:#666;--Q:#444;--Gb:#d7efd0;--Yb:#f6ebb5;--Hb:#cdeee8;--Wb:#f6d3cd;--Xb:#e3e3e3;--Qb:#eee}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101611;--sf:#1a231c;--sf2:#243027;--line:#374639;--fg:#edf1e9;--mu:#9fae98;--ac:#9aca50;--on:#11190f;--G:#b8f58b;--Y:#fff08a;--H:#a6eee0;--W:#ffb19b;--X:#d0d0d0;--Q:#ddd;--Gb:#2f4f2b;--Yb:#5c5320;--Hb:#235650;--Wb:#5d3329;--Xb:#3a3a3a;--Qb:#2c2c2c}}
+:root[data-theme="dark"]{--bg:#101611;--sf:#1a231c;--sf2:#243027;--line:#374639;--fg:#edf1e9;--mu:#9fae98;--ac:#9aca50;--on:#11190f;--G:#b8f58b;--Y:#fff08a;--H:#a6eee0;--W:#ffb19b;--X:#d0d0d0;--Q:#ddd;--Gb:#2f4f2b;--Yb:#5c5320;--Hb:#235650;--Wb:#5d3329;--Xb:#3a3a3a;--Qb:#2c2c2c}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 "Segoe UI",Roboto,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.app{max-width:600px;margin:0 auto;padding:0 14px 100px}
+header{padding:16px 2px 6px}h1{margin:0;font-size:24px;color:var(--ac)}header p{margin:2px 0 0;color:var(--mu);font-size:13px}
+h2{margin:0 0 10px;font-size:17px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.mu{color:var(--mu)}.sm{font-size:13px}.big{font-size:28px;color:var(--ac)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--sf2);border-radius:11px;padding:11px 14px}
+.btn.p{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}.btn.d{border-color:var(--W);color:var(--W)}.btn[disabled]{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row>.btn{flex:1}
+.wrap{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.gs{display:inline-flex;gap:3px}
+i.g{font-style:normal;font-weight:700;width:26px;height:30px;border-radius:7px;display:inline-grid;place-items:center;font-size:15px}
+.G{color:var(--G);background:var(--Gb)}.Y{color:var(--Y);background:var(--Yb)}.H{color:var(--H);background:var(--Hb)}.W{color:var(--W);background:var(--Wb)}.X{color:var(--X);background:var(--Xb)}.Q{color:var(--Q);background:var(--Qb)}
+.pb{display:inline-block;border-radius:99px;padding:2px 9px;margin:2px 0 2px 5px;font-size:13px;font-weight:600}
+.chipb{border:1px solid var(--line);background:var(--sf2);border-radius:11px;padding:6px 8px;text-align:left}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}.keys button{border:0;border-radius:11px;padding:14px 0;font-size:20px;font-weight:700}
+.draft{display:flex;gap:6px;justify-content:center;margin:10px 0 4px}.draft i.g{width:38px;height:44px;font-size:22px}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.ln:last-of-type{border-bottom:0}
+.f{width:100%;border:1px solid var(--line);background:var(--sf2);color:var(--fg);border-radius:10px;padding:11px;font:inherit}
+textarea.f{min-height:120px;font:13px monospace}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:380px;margin:6px auto}
+.cell{aspect-ratio:1;border:1.5px dashed var(--line);background:var(--sf2);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--mu);padding:2px;text-align:center;overflow:hidden}
+.cell.sel{border:2px solid var(--ac)}.cell.mid{background:var(--Gb);color:var(--fg);border-style:solid}
+.cell i.g{width:15px;height:19px;font-size:11px;border-radius:4px}.cell .gs{gap:1px}
+.st{display:inline-flex;align-items:center;gap:12px}.st button{width:40px;height:40px;border:1px solid var(--line);background:var(--sf2);border-radius:10px;font-size:20px}.st b{min-width:16px;text-align:center;font-size:18px}
+.iw{position:relative;display:inline-block;max-width:100%;margin-top:10px}.iw img,.iw video{display:block;max-width:100%;max-height:55vh;border-radius:10px;cursor:crosshair}.snap{display:block;max-width:100%;border-radius:10px;margin-top:8px}.draft button{width:38px;height:44px;border:0;border-radius:7px;font-weight:700;font-size:22px}
+.mk{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--ac);color:var(--on);pointer-events:none;border:2px solid var(--on)}.mk.pend{background:#e0a020;animation:p 1s infinite}@keyframes p{50%{opacity:.4}}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav>div{display:grid;grid-template-columns:repeat(5,1fr);max-width:600px;margin:0 auto}
+nav button{border:0;background:none;color:var(--mu);font-size:11px;padding:5px 0}nav button.on{color:var(--ac);font-weight:700}nav b{display:block;font-size:20px}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%}#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app"><header><h1>🌱 Rust Ферма</h1><p>Скрещивание генов конопли и ягод · данные хранятся на этом устройстве</p></header><main id="m"></main></div>
+<nav><div id="nav"></div></nav><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const WT={G:.6,Y:.6,H:.6,W:1,X:1},NAME={G:"Рост",Y:"Урожай",H:"Стойкость"},NB=[0,1,2,3,5,6,7,8];
+const ok=s=>/^[GYHWX]{6}$/.test(s||"");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let D={};try{D=JSON.parse(localStorage.getItem("rustFarmState"))||{}}catch{}
+const state={
+ clones:(Array.isArray(D.clones)?D.clones:[]).filter(c=>c&&ok(c.genes)).map(c=>({name:String(c.name||"Клон"),genes:c.genes})),
+ slots:[],history:Array.isArray(D.history)?D.history:[],
+ goal:D.goal&&typeof D.goal=="object"?{G:+D.goal.G||0,Y:+D.goal.Y||0,H:+D.goal.H||0}:{G:2,Y:4,H:0}};
+state.slots=Array.from({length:9},(_,i)=>{const v=Array.isArray(D.slots)?D.slots[i]:null;return v===""||v==null||!state.clones[+v]?null:+v});
+const U={tab:"clones",draft:"",name:"",sel:0,found:null,cfm:false,srcEl:null,stream:null,mode:"read",cal:null,cl6:"",read:null,snap:null,calFrame:null,box:"",theme:(()=>{try{return localStorage.getItem("rustFarmTheme")||"auto"}catch{return"auto"}})()};
+const save=()=>{try{localStorage.setItem("rustFarmState",JSON.stringify(state))}catch{}};
+const applyTheme=()=>{const r=document.documentElement;U.theme=="auto"?r.removeAttribute("data-theme"):r.dataset.theme=U.theme;try{localStorage.setItem("rustFarmTheme",U.theme)}catch{}};
+const toast=t=>{const e=$("#toast");e.textContent=t;e.className="show";clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="",2000)};
+const chips=s=>`<span class="gs">${[...s].map(g=>`<i class="g ${g}">${g}</i>`).join("")}</span>`;
+const pct=p=>(Math.round(p*1000)/10)+"%";
+const good=s=>[...s].filter(g=>"GYH".includes(g)).length;
+const goalTxt=()=>["G","Y","H"].filter(g=>state.goal[g]).map(g=>`${g}≥${state.goal[g]}`).join(" ")||"любая";
+const cl=i=>state.clones[i];
+const nbr=()=>NB.map(i=>state.slots[i]).filter(v=>v!=null);
+
+/* Модель: в каждом из 6 слотов суммируются веса генов соседей (G,Y,H = 0,6; W,X = 1,0).
+   Побеждает наибольшая сумма, при равенстве выбор случаен. */
+function dist(idx){const ns=idx.map(i=>cl(i).genes);return[0,1,2,3,4,5].map(p=>{const t={};ns.forEach(s=>t[s[p]]=(t[s[p]]||0)+WT[s[p]]);const m=Math.max(0,...Object.values(t));const w=Object.keys(t).filter(g=>Math.abs(t[g]-m)<1e-9);return Object.fromEntries(w.map(g=>[g,1/w.length]))})}
+function pGoal(d,goal){let st={"0,0,0":1};for(const o of d){const n={};for(const k in st){const[a,b,c]=k.split(",").map(Number);for(const g in o){const key=[Math.min(goal.G,a+(g=="G")),Math.min(goal.Y,b+(g=="Y")),Math.min(goal.H,c+(g=="H"))].join(",");n[key]=(n[key]||0)+st[k]*o[g]}}st=n}return st[[goal.G,goal.Y,goal.H].join(",")]||0}
+const expGood=d=>d.reduce((s,o)=>s+(o.G||0)+(o.Y||0)+(o.H||0),0);
+const pred=d=>d.map(o=>{const k=Object.keys(o);return k.length==1?k[0]:"?"}).join("");
+function search(){const P=state.clones.map((c,i)=>i).sort((a,b)=>good(cl(b).genes)-good(cl(a).genes)).slice(0,14),out=new Map();
+(function rec(i,pick){if(pick.length){const key=[...pick].sort((a,b)=>a-b).join();if(!out.has(key)){const d=dist(pick);out.set(key,{idx:[...pick],pg:pGoal(d,state.goal),eg:expGood(d)})}}if(pick.length==8)return;for(let j=i;j<P.length;j++){pick.push(P[j]);rec(j+1,pick);pick.pop()}})(0,[]);
+return[...out.values()].sort((a,b)=>b.pg-a.pg||b.eg-a.eg||a.idx.length-b.idx.length).slice(0,5)}
+
+const view={
+clones(){const d=U.draft;return`<div class="card"><h2>Новый клон</h2><input class="f" id="nm" placeholder="Название (необязательно)" value="${esc(U.name)}" maxlength="30">
+<div class="draft">${[0,1,2,3,4,5].map(i=>d[i]?`<i class="g ${d[i]}">${d[i]}</i>`:`<i class="g Q">·</i>`).join("")}</div>
+<div class="keys">${[..."GYHWX"].map(g=>`<button class="${g}" data-a="key" data-v="${g}">${g}</button>`).join("")}</div>
+<div class="row"><button class="btn" data-a="bk">⌫ Стереть</button><button class="btn p" data-a="addc"${d.length==6?"":" disabled"}>Добавить</button></div></div>
+<div class="card"><h2>Библиотека · ${state.clones.length}</h2>${state.clones.length?state.clones.map((c,i)=>`<div class="ln"><span><b>${esc(c.name)}</b><br>${chips(c.genes)}</span><button class="btn" data-a="delc" data-v="${i}">Удалить</button></div>`).join(""):`<p class="mu">Пока пусто. Введите 6 генов кнопками выше или возьмите их со скриншота во вкладке «Захват».</p>`}</div>`},
+bed(){const nb=nbr(),d=nb.length?dist(nb):null,cur=state.slots[U.sel];
+const cell=i=>{const c=state.slots[i]!=null?cl(state.slots[i]):null,mid=i==4;
+return`<div class="cell${i==U.sel?" sel":""}${mid?" mid":""}" data-a="sel" data-v="${i}">${mid?`<b>Цель</b>${c?chips(c.genes):""}${d?`<span>→</span>${chips(pred(d))}`:""}`:c?`<span>${esc(c.name)}</span>${chips(c.genes)}`:"пусто"}</div>`};
+return`<div class="card"><h2>Грядка 3×3</h2><p class="mu sm">Восемь соседей влияют на растение в центре. Нажмите клетку и выберите клон. В центр можно поставить текущее растение, чтобы видеть, во что оно превратится.</p><div class="grid">${[0,1,2,3,4,5,6,7,8].map(cell).join("")}</div></div>
+<div class="card"><h2>${U.sel==4?"Центральная клетка":"Клетка "+(U.sel+1)}</h2>${state.clones.length?`<div class="wrap">${state.clones.map((c,i)=>`<button class="chipb" data-a="put" data-v="${i}"><span class="sm">${esc(c.name)}</span><br>${chips(c.genes)}</button>`).join("")}</div>`:`<p class="mu">Сначала добавьте клоны.</p>`}${cur!=null?`<button class="btn" data-a="clrslot">Убрать из клетки</button>`:""}</div>`
++(d?`<div class="card"><h2>Что вырастет в центре</h2>${d.map((o,i)=>`<div class="ln"><span class="mu">Слот ${i+1}</span><span>${Object.entries(o).map(([g,p])=>`<span class="pb ${g}">${g} ${pct(p)}</span>`).join("")}</span></div>`).join("")}<p class="mu sm">Цель: ${goalTxt()}. Шанс: <b>${pct(pGoal(d,state.goal))}</b> · ожидаемо хороших генов ${expGood(d).toFixed(1)} из 6. «?» значит, что слот может выпасть по-разному.</p><div class="row"><button class="btn p" data-a="savehist">В историю</button><button class="btn" data-a="clrbed">Очистить грядку</button></div></div>`:`<div class="card mu">Поставьте хотя бы одного соседа: расчёт появится сразу.</div>`)},
+breed(){return`<div class="card"><h2>Какой результат нужен</h2><p class="mu sm">Минимум генов в итоговом растении, порядок не важен. Всего не больше 6. Цель действует и на вкладке «Грядка».</p>${["G","Y","H"].map(g=>`<div class="ln"><span class="pb ${g}">${g} · ${NAME[g]}</span><span class="st"><button data-a="gstep" data-v="${g}-">−</button><b>${state.goal[g]}</b><button data-a="gstep" data-v="${g}+">+</button></span></div>`).join("")}<div class="row"><button class="btn p" data-a="find">Найти лучшую комбинацию</button></div></div>`
++(U.found===null?"":U.found.length?U.found.map((r,i)=>`<div class="card"><div class="ln"><b class="big">${pct(r.pg)}</b><span class="mu sm">${r.idx.length} раст. · ожидаемо ${r.eg.toFixed(1)}/6</span></div><div class="wrap">${r.idx.map(j=>`<span class="chipb"><span class="sm">${esc(cl(j).name)}</span><br>${chips(cl(j).genes)}</span>`).join("")}</div><button class="btn" data-a="load" data-v="${i}">Поставить на грядку</button></div>`).join(""):`<div class="card mu">Нет клонов для расчёта. Добавьте их во вкладке «Клоны».</div>`)},
+cap(){const m=U.mode,tpl=TPL.s,L=["G","Y","H","W","X"],cnt=L.map(g=>g+"·"+tpl.filter(t=>t.g==g).length).join("  "),miss=L.filter(g=>!tpl.some(t=>t.g==g));
+const hint={read:TPL.vec&&tpl.length?"Нажмите на ПЕРВУЮ иконку гена в предпросмотре: гены впишутся сами.":"Распознавание не настроено. Нажмите «Настроить» и пройдите 3 шага.",cal1:"Шаг 1 из 3: нажмите на центр ПЕРВОЙ иконки гена.",cal2:"Шаг 2 из 3: нажмите на центр ШЕСТОЙ (последней) иконки гена.",cal3:"Шаг 3 из 3: введите, какие гены видны на этом кадре, и сохраните образцы."}[m];
+return`<div class="card"><h2>Захват генов с экрана</h2><p class="mu sm">${CAN?"Включите демонстрацию экрана, выберите окно или экран с Rust и откройте описание растения. Буквы читаются по образцам, которые вы один раз покажете.":"Этот браузер не умеет демонстрацию экрана (на телефонах так обычно и есть). Загрузите скриншот: читается так же."}</p>
+<div class="row"><button class="btn p" data-a="share"${CAN?"":" disabled"}>${U.stream?"Остановить показ":"Включить демонстрацию экрана"}</button></div><div class="row" style="margin-top:8px"><input type="file" id="imf" accept="image/*" class="f"></div>
+<div id="vslot" class="iw"></div>
+<p style="margin:10px 0 0"><b>${hint}</b></p>
+${m=="cal3"?`<img class="snap" src="${U.snap}" alt="Кадр"><div class="draft">${[0,1,2,3,4,5].map(i=>U.cl6[i]?`<i class="g ${U.cl6[i]}">${U.cl6[i]}</i>`:`<i class="g Q">·</i>`).join("")}</div><div class="keys">${L.map(g=>`<button class="${g}" data-a="cl" data-v="${g}">${g}</button>`).join("")}</div><div class="row"><button class="btn" data-a="clbk">⌫</button><button class="btn p" data-a="csave"${U.cl6.length==6?"":" disabled"}>Запомнить образцы</button></div>`:""}
+<div class="row">${m=="read"?`<button class="btn" data-a="calstart">Настроить распознавание</button><button class="btn d" data-a="tplreset">Сбросить образцы</button>`:`<button class="btn" data-a="calcancel">Отмена</button>`}</div>
+<p class="mu sm" style="margin:8px 0 0">Образцы: ${cnt}${miss.length&&tpl.length?`. Не хватает: ${miss.join(", ")}. Повторите настройку на растении с этими генами.`:""}</p></div>`
++(U.read?`<div class="card"><h2>Прочитано</h2><img class="snap" src="${U.snap}" alt="Найденные иконки"><div class="draft">${U.read.map((r,i)=>`<button class="${r.g=="?"?"Q":r.g}" data-a="cyc" data-v="${i}">${r.g}</button>`).join("")}</div><p class="mu sm" style="text-align:center;margin:0">Неверную букву можно поменять нажатием.</p><div class="row"><button class="btn p" data-a="cadd">В библиотеку</button><button class="btn" data-a="cuse">В форму клона</button></div></div>`:"")},
+more(){return`<div class="card"><h2>История</h2>${state.history.length?state.history.slice().reverse().map(h=>`<div class="ln"><span><b>${esc(h.title)}</b><div class="mu sm">${esc(h.detail)}</div></span></div>`).join("")+`<div class="row"><button class="btn d" data-a="clrh">Очистить историю</button></div>`:`<p class="mu">Пока пусто.</p>`}</div>
+<div class="card"><h2>Импорт и экспорт</h2><p class="mu sm">Библиотека клонов в JSON. Импорт добавляет клоны к уже имеющимся.</p><textarea class="f" id="box" placeholder="Здесь появится JSON, или вставьте его для импорта">${esc(U.box)}</textarea><div class="row"><button class="btn" data-a="exp">Экспорт</button><button class="btn" data-a="copy">Копировать</button><button class="btn p" data-a="imp">Импорт</button></div><div class="row"><input type="file" id="imj" accept=".json,application/json" class="f"></div></div>
+<div class="card"><h2>Оформление</h2><button class="btn" data-a="theme">Тема: ${{auto:"как в системе",light:"светлая",dark:"тёмная"}[U.theme]}</button></div>
+<div class="card"><h2>Справка</h2><p class="sm"><span class="pb G">G</span> рост · <span class="pb Y">Y</span> урожай · <span class="pb H">H</span> стойкость · <span class="pb W">W</span> вода · <span class="pb X">X</span> пусто. W и X — плохие гены.</p><p class="mu sm">Модель расчёта: в каждом из шести слотов суммируются веса генов соседей (G, Y, H — по 0,6; W и X — по 1,0). Побеждает ген с наибольшей суммой, при равенстве выбор случаен. Это принятая в сообществе модель, в игре я её не сверял. Приложение неофициальное.</p></div>`}};
+const TABS=[["clones","🧬","Клоны"],["bed","🌱","Грядка"],["breed","🔎","Подбор"],["cap","📷","Захват"],["more","📋","Ещё"]];
+function render(){$("#m").innerHTML=view[U.tab]();const sl=$("#vslot");if(sl&&U.srcEl)sl.appendChild(U.srcEl);$("#nav").innerHTML=TABS.map(([k,i,l])=>`<button class="${U.tab==k?"on":""}" data-a="tab" data-v="${k}"><b>${i}</b>${l}</button>`).join("")}
+const rec=(title,detail)=>{state.history.push({title,detail,at:Date.now()});if(state.history.length>40)state.history.shift()};
+function fillBed(idx){state.slots=state.slots.map((v,i)=>NB.includes(i)?null:v);idx.slice(0,8).forEach((j,n)=>state.slots[NB[n]]=j)}
+function importList(list){let n=0;list.forEach(c=>{if(c&&ok(String(c.genes||"").toUpperCase())){state.clones.push({name:String(c.name||"Клон "+(state.clones.length+1)).slice(0,30),genes:c.genes.toUpperCase()});n++}});return n}
+
+/* ===== Захват: демонстрация экрана и чтение генов по образцам ===== */
+const CAN=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
+const vid=document.createElement("video");vid.muted=true;vid.autoplay=true;vid.playsInline=true;
+const TPL=(()=>{try{const t=JSON.parse(localStorage.getItem("rustFarmTpl"));if(t&&Array.isArray(t.s)&&t.s.every(x=>x&&"GYHWX".includes(x.g)&&Array.isArray(x.v)&&x.v.length==768))return t}catch{}return{s:[],vec:null}})();
+const saveTpl=()=>{try{localStorage.setItem("rustFarmTpl",JSON.stringify(TPL))}catch{}};
+const N=16;let PC=null;
+function patch(fr,cx,cy,s){const c=PC||(PC=document.createElement("canvas"));c.width=c.height=N;const x=c.getContext("2d",{willReadFrequently:true});x.clearRect(0,0,N,N);x.imageSmoothingEnabled=true;x.drawImage(fr,cx-s/2,cy-s/2,s,s,0,0,N,N);const d=x.getImageData(0,0,N,N).data,v=new Float32Array(N*N*3);let j=0,m=0,q=0;for(let i=0;i<d.length;i+=4){v[j++]=d[i];v[j++]=d[i+1];v[j++]=d[i+2]}for(const a of v)m+=a;m/=v.length;for(let i=0;i<v.length;i++){v[i]-=m;q+=v[i]*v[i]}q=Math.sqrt(q/v.length)||1;for(let i=0;i<v.length;i++)v[i]/=q;return v}
+const dist2=(a,b)=>{let s=0;for(let i=0;i<a.length;i++){const d=a[i]-b[i];s+=d*d}return s/a.length};
+function readRow(fr,p){const{dx,dy,s}=TPL.vec,r=Math.round(s*.5),st=Math.max(1,Math.round(s/10)),out=[];for(let i=0;i<6;i++){let best={d:9,g:"?"};for(let oy=-r;oy<=r;oy+=st)for(let ox=-r;ox<=r;ox+=st){const v=patch(fr,p.x+i*dx+ox,p.y+i*dy+oy,s);for(const t of TPL.s){const d=dist2(v,t.v);if(d<best.d)best={d,g:t.g}}}out.push(best)}return out}
+function crop(fr,c){const{dx,dy,s}=c,p=c.p1,x0=Math.min(p.x,p.x+5*dx)-s,x1=Math.max(p.x,p.x+5*dx)+s,y0=Math.min(p.y,p.y+5*dy)-s,y1=Math.max(p.y,p.y+5*dy)+s,w=x1-x0,h=y1-y0,k=Math.min(3,520/w),o=document.createElement("canvas");o.width=Math.max(1,Math.round(w*k));o.height=Math.max(1,Math.round(h*k));const x=o.getContext("2d");x.drawImage(fr,x0,y0,w,h,0,0,o.width,o.height);x.strokeStyle="#ff0";x.lineWidth=2;for(let i=0;i<6;i++)x.strokeRect((p.x+i*dx-s/2-x0)*k,(p.y+i*dy-s/2-y0)*k,s*k,s*k);return o.toDataURL("image/png")}
+const sz=el=>[el.videoWidth||el.naturalWidth,el.videoHeight||el.naturalHeight];
+function frame(){const el=U.srcEl;if(!el)return null;const[w,h]=sz(el);if(!w)return null;const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d",{willReadFrequently:true}).drawImage(el,0,0);return c}
+function pt(e){const el=U.srcEl,r=el.getBoundingClientRect(),[w,h]=sz(el);return{x:(e.clientX-r.left)/r.width*w,y:(e.clientY-r.top)/r.height*h}}
+function onSrc(e){const fr=frame();if(!fr){toast("Кадр ещё не готов");return}const p=pt(e);
+ if(U.mode=="cal1"){U.cal={p1:p};U.mode="cal2";render();return}
+ if(U.mode=="cal2"){const p1=U.cal.p1,dx=(p.x-p1.x)/5,dy=(p.y-p1.y)/5,sp=Math.hypot(dx,dy);if(sp<6){toast("Иконки слишком близко: нажмите на последнюю");return}U.cal={p1,p2:p,dx,dy,s:Math.round(Math.max(8,Math.min(80,sp*.7)))};U.calFrame=fr;U.snap=crop(fr,U.cal);U.cl6="";U.mode="cal3";render();return}
+ if(U.mode=="read"){if(!TPL.s.length||!TPL.vec){toast("Сначала настройте распознавание");return}const row=readRow(fr,p);U.read=row.map(r=>({g:r.d<.8?r.g:"?"}));U.snap=crop(fr,{p1:p,...TPL.vec});if(U.read.every(r=>r.g!="?")){U.draft=U.read.map(r=>r.g).join("");U.name="С экрана";toast("Гены прочитаны и вписаны в форму клона")}else toast("Не все буквы узнаны: исправьте «?»");render()}}
+function stopShare(){if(U.stream){U.stream.getTracks().forEach(t=>t.stop());U.stream=null}vid.srcObject=null;if(U.srcEl===vid)U.srcEl=null}
+async function startShare(){try{const s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:15},audio:false});stopShare();U.stream=s;vid.srcObject=s;U.srcEl=vid;s.getVideoTracks()[0].addEventListener("ended",()=>{stopShare();render()});await vid.play();U.read=null;render()}catch{toast("Демонстрация экрана не включилась")}}
+
+document.addEventListener("input",e=>{if(e.target.id=="nm")U.name=e.target.value});
+document.addEventListener("change",async e=>{const t=e.target,f=t.files&&t.files[0];if(!f)return;
+ if(t.id=="imf"){stopShare();const im=new Image();im.onload=()=>{U.srcEl=im;U.read=null;render()};im.src=URL.createObjectURL(f)}
+ else if(t.id=="imj"){U.box=await f.text();U.tab="more";render();toast("Файл загружен, нажмите «Импорт»")}});
+document.addEventListener("click",e=>{
+ if(U.srcEl&&e.target===U.srcEl){onSrc(e);return}
+ const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,v=t.dataset.v;
+ if(a=="more"||a!="delc")U.cfm=false;
+ if(a=="tab")U.tab=v;
+ else if(a=="key"){if(U.draft.length<6)U.draft+=v}
+ else if(a=="bk")U.draft=U.draft.slice(0,-1);
+ else if(a=="addc"){if(U.draft.length!=6)return;state.clones.push({name:U.name.trim()||"Клон "+(state.clones.length+1),genes:U.draft});U.draft="";U.name="";toast("Клон добавлен")}
+ else if(a=="delc"){const i=+v;state.clones.splice(i,1);state.slots=state.slots.map(s=>s==null||s==i?null:s>i?s-1:s);U.found=null;toast("Клон удалён")}
+ else if(a=="sel")U.sel=+v;
+ else if(a=="put")state.slots[U.sel]=+v;
+ else if(a=="clrslot")state.slots[U.sel]=null;
+ else if(a=="clrbed")state.slots=Array(9).fill(null);
+ else if(a=="gstep"){const g=v[0],d=v[1]=="+"?1:-1,n=state.goal[g]+d;if(n<0)return;if(d>0&&state.goal.G+state.goal.Y+state.goal.H>=6){toast("Всего не больше 6");return}state.goal[g]=n;U.found=null}
+ else if(a=="find")U.found=search();
+ else if(a=="load"){fillBed(U.found[+v].idx);U.tab="bed";U.sel=4}
+ else if(a=="savehist"){const nb=nbr(),d=dist(nb);rec("Грядка",`${nb.length} соседей · цель ${goalTxt()} · шанс ${pct(pGoal(d,state.goal))} · итог ${pred(d)}`);toast("Сохранено в историю")}
+ else if(a=="share"){U.stream?(stopShare(),render()):startShare();return}
+ else if(a=="calstart"){U.mode="cal1";U.cal=null}
+ else if(a=="calcancel")U.mode="read";
+ else if(a=="cl"){if(U.cl6.length<6)U.cl6+=v}
+ else if(a=="clbk")U.cl6=U.cl6.slice(0,-1);
+ else if(a=="csave"){const c=U.cal;if(U.cl6.length!=6||!c)return;for(let i=0;i<6;i++){const g=U.cl6[i],v2=Array.from(patch(U.calFrame,c.p1.x+i*c.dx,c.p1.y+i*c.dy,c.s),x=>Math.round(x*100)/100),same=TPL.s.filter(t=>t.g==g);if(same.length>=8)TPL.s.splice(TPL.s.indexOf(same[0]),1);TPL.s.push({g,v:v2})}TPL.vec={dx:c.dx,dy:c.dy,s:c.s};saveTpl();U.mode="read";toast("Образцы сохранены")}
+ else if(a=="tplreset"){TPL.s=[];TPL.vec=null;saveTpl();U.read=null;toast("Образцы удалены")}
+ else if(a=="cyc"){const r=U.read[+v];r.g="GYHWX"[("GYHWX".indexOf(r.g)+1)%5]}
+ else if(a=="cuse"){if(U.read.some(r=>r.g=="?")){toast("Сначала исправьте «?»");return}U.draft=U.read.map(r=>r.g).join("");U.name="С экрана";U.tab="clones";toast("Гены вписаны в форму")}
+ else if(a=="cadd"){if(U.read.some(r=>r.g=="?")){toast("Сначала исправьте «?»");return}state.clones.push({name:"Клон "+(state.clones.length+1),genes:U.read.map(r=>r.g).join("")});toast("Клон добавлен в библиотеку")}
+ else if(a=="clrh"){state.history=[]}
+ else if(a=="exp"){U.box=JSON.stringify({clones:state.clones},null,2)}
+ else if(a=="copy"){const x=$("#box").value;try{navigator.clipboard.writeText(x).then(()=>toast("Скопировано"),()=>{$("#box").select();toast("Выделено, скопируйте вручную")})}catch{$("#box").select();toast("Выделено, скопируйте вручную")}return}
+ else if(a=="imp"){try{const d=JSON.parse($("#box").value),list=Array.isArray(d)?d:d.clones;const n=importList(list);if(!n)throw 0;U.box="";toast("Импортировано клонов: "+n)}catch{U.box=$("#box").value;toast("Не удалось: проверьте JSON и гены");render();return}}
+ else if(a=="theme"){U.theme={auto:"light",light:"dark",dark:"auto"}[U.theme];applyTheme()}
+ save();render()});
+applyTheme();render();
+</script>
+</body>
+</html>
